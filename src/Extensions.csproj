@@ -7,7 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="OpenRigs.Core" Version="0.1.1-coen-lab.48" />
-    <PackageReference Include="OpenRigs.Devices" Version="0.1.1-coen-lab.97" />
+    <PackageReference Include="OpenRigs.Devices" Version="0.1.1-coen-lab.98" />
   </ItemGroup>
 
 </Project>
