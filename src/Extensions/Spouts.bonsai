@@ -3,10 +3,10 @@
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
-                 xmlns:dev="clr-namespace:OpenRigs.Devices;assembly=OpenRigs.Devices"
+                 xmlns:dev="clr-namespace:CoenRigs.Devices;assembly=CoenRigs.Devices"
                  xmlns:vc="clr-namespace:CoenQcCalibrateValve;assembly=Extensions"
                  xmlns="https://bonsai-rx.org/2018/workflow">
-  <Description>The spouts during a calibration or a delivery, so the drops land as in a session (Pip, 10 Nov 2026). On a rig whose rig.yml has a lick spout stage (RigConfigs' stepperDriver), Stage runs the lab's stage piece, OpenRigs.Devices LickSpoutStage (StepperDriver-A and -B): it homes every motor and moves the spouts in, to the SubjectId's row of LickSpoutPositions.csv beside rig.yml or else rig.yml's lickSpoutDefaultPosition. SubjectId is the workflow's NoExperimentFolder's default, _no-experiment_, never a mouse's row, since a calibration is no mouse's, so the spouts go to lickSpoutDefaultPosition. Once that move has had its time, both radial axes go in (towards the mouse) to RadialInSteps from home (0: they stay where they are), and SpoutsReady once that move has had its time too. Once the DoneSubjectName subject ends, DoneCommand moves the stage. On a rig without a stage, SpoutsReady at once and nothing moves: a QC workflow also runs on boxes, and a workflow's graph is fixed, so the piece runs only behind this condition. Needs the RigConfigs, RigFile (OpenRigs.Devices ReadLabRig), ControlEvents, PathPrefix, SubjectId and Events (OpenRigs.Logging NoExperimentFolder), HarpClockSet, ReadyStages and SpoutsReady subjects; LickSpoutStage declares its own SpoutStepSize and spout commands.</Description>
+  <Description>The spouts during a calibration or a delivery, so the drops land as in a session (Pip, 10 Nov 2026). On a rig whose rig.yml has a lick spout stage (RigConfigs' stepperDriver), Stage runs the lab's stage piece, CoenRigs.Devices LickSpoutStage (StepperDriver-A and -B): it homes every motor and moves the spouts in, to the SubjectId's row of LickSpoutPositions.csv beside rig.yml or else rig.yml's lickSpoutDefaultPosition. SubjectId is the workflow's NoExperimentFolder's default, _no-experiment_, never a mouse's row, since a calibration is no mouse's, so the spouts go to lickSpoutDefaultPosition. Once that move has had its time, both radial axes go in (towards the mouse) to RadialInSteps from home (0: they stay where they are), and SpoutsReady once that move has had its time too. Once the DoneSubjectName subject ends, DoneCommand moves the stage. On a rig without a stage, SpoutsReady at once and nothing moves: a QC workflow also runs on boxes, and a workflow's graph is fixed, so the piece runs only behind this condition. Needs the RigConfigs, RigFile (CoenRigs.Rigs ReadLabRig), ControlEvents, PathPrefix, SubjectId and Events (CoenRigs.Logging NoExperimentFolder), HarpClockSet, ReadyStages and SpoutsReady subjects; LickSpoutStage declares its own SpoutStepSize and spout commands.</Description>
   <Workflow>
     <Nodes>
       <Expression xsi:type="SubscribeSubject">
@@ -42,7 +42,7 @@
             <Expression xsi:type="WorkflowInput">
               <Name>Source1</Name>
             </Expression>
-            <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Devices:LickSpoutStage.bonsai" />
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:LickSpoutStage.bonsai" />
             <Expression xsi:type="SubscribeSubject">
               <Name>LickSpoutStage.Target</Name>
             </Expression>

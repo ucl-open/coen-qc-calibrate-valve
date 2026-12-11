@@ -13,7 +13,7 @@ W = "{https://bonsai-rx.org/2018/workflow}"
 XSI = "{http://www.w3.org/2001/XMLSchema-instance}type"
 SPOUTS = ET.parse(Path(__file__).parents[1] / "src" / "Extensions" / "Spouts.bonsai").getroot()
 TOP = SPOUTS.find(f"{W}Workflow")
-STAGE_PIECE = "OpenRigs.Devices:LickSpoutStage.bonsai"
+STAGE_PIECE = "CoenRigs.Devices:LickSpoutStage.bonsai"
 
 
 def _nodes(workflow):

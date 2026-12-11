@@ -1,5 +1,5 @@
 using Bonsai;
-using OpenRigs.Devices;
+using CoenRigs.Devices;
 using System;
 using System.ComponentModel;
 using System.Reactive.Linq;
@@ -7,12 +7,12 @@ using System.Reactive.Linq;
 // Water delivered at a reward's pulse width (Pip, 11 Nov 2026: "select a reward size ... and also offer
 // to deliver 1 ml of water with clicks of that length"): app-rig-control's Calibrations page works out
 // the width and the pulses from the valve's curve and launches deliver.bonsai with them and the
-// curve's pulseGapMs, so the water is fired as the calibration fired it (OpenRigs.Core FirePulses).
+// curve's pulseGapMs, so the water is fired as the calibration fired it (CoenRigs.Core FirePulses).
 // Compiled by Bonsai under C# 5.
 namespace CoenQcCalibrateValve
 {
     [Combinator]
-    [Description("At each input, one burst for FirePulses: Pulses pulses of PulseWidthMs on the valve's line at PulseGapMs. Input: (anything, the valve's wiring, OpenRigs.Devices WiredRewardValve); stops the workflow if a setting is out of range.")]
+    [Description("At each input, one burst for FirePulses: Pulses pulses of PulseWidthMs on the valve's line at PulseGapMs. Input: (anything, the valve's wiring, CoenRigs.Devices WiredRewardValve); stops the workflow if a setting is out of range.")]
     [WorkflowElementCategory(ElementCategory.Transform)]
     public class DeliverTrain
     {

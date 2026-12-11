@@ -1,4 +1,4 @@
-# A dome's rig.yml, the parts the valve calibration reads (lib-open-rigs' building-blocks example):
+# A dome's rig.yml, the parts the valve calibration reads (lib-coen-rigs' building-blocks example):
 # two reward valves, the Zapit trigger on DO3, the timestamp generator and the lick spout stage's
 # two drivers.
 behaviorBoard:

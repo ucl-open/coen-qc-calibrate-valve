@@ -6,7 +6,7 @@
 # Exit 0 when every check passes.
 param([Parameter(Mandatory = $true)][string]$Bin)
 $ErrorActionPreference = 'Stop'
-foreach ($dll in 'System.Reactive.Interfaces', 'System.Reactive.Core', 'System.Reactive.Linq', 'Bonsai.Core', 'YamlDotNet', 'Harp.Behavior', 'Harp.TimestampGeneratorGen3', 'Newtonsoft.Json', 'OpenRigs.Core', 'OpenRigs.Devices', 'Extensions') {
+foreach ($dll in 'System.Reactive.Interfaces', 'System.Reactive.Core', 'System.Reactive.Linq', 'Bonsai.Core', 'YamlDotNet', 'Harp.Behavior', 'Harp.TimestampGeneratorGen3', 'Newtonsoft.Json', 'CoenRigs.Core', 'CoenRigs.Rigs', 'CoenRigs.Devices', 'Extensions') {
     $null = [Reflection.Assembly]::LoadFrom((Join-Path $Bin "$dll.dll"))
 }
 $rigs = Join-Path (Split-Path $PSScriptRoot) 'tests\rigs'
@@ -17,17 +17,17 @@ function Check($name, $ok) {
 function Refused($block) { try { $null = & $block; $false } catch { $true } }
 function Train($t) { "$($t.Pulses)x$($t.PulseWidthMs)@$($t.Line)/$($t.PulseGapMs)" }
 
-# The rig model: lib-open-rigs' LabRig (OpenRigs.Devices ReadLabRig) reads a board-only and a dome
-# rig.yml; a valve is found by its piece name on BehaviorBoard-Main (OpenRigs.Devices WiredRewardValve).
+# The rig model: lib-coen-rigs' LabRig (CoenRigs.Rigs ReadLabRig) reads a board-only and a dome
+# rig.yml; a valve is found by its piece name on BehaviorBoard-Main (CoenRigs.Devices WiredRewardValve).
 $rx = [System.Reactive.Linq.Observable]
 function Obs($type, $value) { ($rx.GetMethods() | Where-Object { $_.Name -eq 'Return' -and $_.GetParameters().Count -eq 1 })[0].MakeGenericMethod($type).Invoke($null, @($value)) }
 function Items($type, $source) { @(($rx.GetMethods() | Where-Object { $_.Name -eq 'ToEnumerable' })[0].MakeGenericMethod($type).Invoke($null, @($source))) }
-$deserialize = [OpenRigs.Devices.Rigs.DeserializeFromYaml].GetMethod('Process', [Reflection.BindingFlags]'NonPublic, Static').MakeGenericMethod([OpenRigs.Devices.Rigs.LabRig])
-function Rig($text) { (Items ([OpenRigs.Devices.Rigs.LabRig]) ($deserialize.Invoke($null, @((Obs ([string]) $text)))))[0] }
+$deserialize = [CoenRigs.Rigs.DeserializeFromYaml].GetMethod('Process', [Reflection.BindingFlags]'NonPublic, Static').MakeGenericMethod([CoenRigs.Rigs.LabRig])
+function Rig($text) { (Items ([CoenRigs.Rigs.LabRig]) ($deserialize.Invoke($null, @((Obs ([string]) $text)))))[0] }
 function RigFile($name) { Rig ([IO.File]::ReadAllText((Join-Path $rigs $name))) }
 $valves = [CoenQcCalibrateValve.Valves]
 function Wired($rig, $valve) { $w = $valves::Find($rig, $valve); "$($w.Valve)@$($w.Line)" }
-$labRig = [OpenRigs.Devices.Rigs.LabRig]
+$labRig = [CoenRigs.Rigs.LabRig]
 $board = RigFile 'board.yml'
 Check 'board only: two valves by name, no stage' (((Wired $board 'RewardValve-Left') -eq 'RewardValve-Left@DO1') -and ((Wired $board 'RewardValve-Right') -eq 'RewardValve-Right@DO2') -and $null -eq $board.StepperDriver)
 Check 'board only: the photodiode on DIPort0 is no valve' ($board.BehaviorBoard['main'].Wiring.DIPort0.Device -eq 'Photodiode')
@@ -47,14 +47,14 @@ Check 'refused: a key the lab rig model lacks' (Refused { Rig "behaviorBoard:`n 
 Check 'a RewardValve on a port line (DOPort0) allowed' ((Wired (Rig "behaviorBoard:`n  main:`n    portName: COM3`n    wiring:`n      DOPort0: { device: RewardValve, name: left }`n") 'RewardValve-Left') -eq 'RewardValve-Left@DOPort0')
 
 function New-Sample($width, $pulses, $gap) {
-    $sample = New-Object OpenRigs.Core.Calibration.DispenseSample
+    $sample = New-Object CoenRigs.Core.Calibration.DispenseSample
     $sample.PulseWidthMs = $width; $sample.Pulses = $pulses; $sample.PulseGapMs = $gap
     $sample
 }
 function New-Settings($widths = @(@(40, 250), @(20, 500)), $gap = 80) {
-    $settings = New-Object OpenRigs.Core.Calibration.DispenseCalibration
-    $procedure = New-Object OpenRigs.Core.Calibration.DispenseProcedure
-    $samples = New-Object 'System.Collections.Generic.List[OpenRigs.Core.Calibration.DispenseSample]'
+    $settings = New-Object CoenRigs.Core.Calibration.DispenseCalibration
+    $procedure = New-Object CoenRigs.Core.Calibration.DispenseProcedure
+    $samples = New-Object 'System.Collections.Generic.List[CoenRigs.Core.Calibration.DispenseSample]'
     foreach ($s in $widths) { $samples.Add((New-Sample $s[0] $s[1] $gap)) }
     $procedure.Samples = $samples
     $procedure.PrimingPulses = 5
@@ -106,10 +106,10 @@ Check "shuffled: the order changes from run to run ($($orders.Count) orders in 4
 
 # The bursts as FirePulses trains.
 $train = [CoenQcCalibrateValve.PulseTrain]
-$sampleType = [OpenRigs.Core.Calibration.DispenseSample]
+$sampleType = [CoenRigs.Core.Calibration.DispenseSample]
 $trains = Items $train ((New-Object CoenQcCalibrateValve.ValveTrains).Process((Obs $sampleType $all.Samples[3])))
 Check "a sample's burst: its pulses at its width on its valve at its gap ($(Train $trains[0]))" ((Train $trains[0]) -eq '500x20@DO2/80')
-Check 'a sample that names no valve refused' (Refused { Items $train ((New-Object CoenQcCalibrateValve.ValveTrains).Process((Obs $sampleType ([OpenRigs.Core.Calibration.DispenseSample](New-Sample 20 10 80))))) })
+Check 'a sample that names no valve refused' (Refused { Items $train ((New-Object CoenQcCalibrateValve.ValveTrains).Process((Obs $sampleType ([CoenRigs.Core.Calibration.DispenseSample](New-Sample 20 10 80))))) })
 $all.PrimingPulseWidthMs = 500
 $trains = @([CoenQcCalibrateValve.ValveTrains]::Priming($all) | ForEach-Object { Train $_ })
 Check "priming: an equal share on each valve in turn ($($trains -join ' '))" (($trains -join ' ') -eq '5x500@DO1/80 5x500@DO2/80')
@@ -122,10 +122,10 @@ Check "Drip '1 RewardValve-Right' is 1 pulse on RewardValve-Right" (($drip::Pars
 foreach ($bad in '', '0', 'five', '101', '1 RewardValve-Left x') { Check "Drip '$bad' refused" (Refused { $drip::Parse($bad) }) }
 $trains = Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '3'), (Obs $sampleType $all.Samples[3]), (Obs $labRig $dome)))
 Check "a sample's drip: its width on its valve ($(Train $trains[0]))" ((Train $trains[0]) -eq '3x20@DO2/80')
-$trains = Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '1 RewardValve-Right'), (Obs ([OpenRigs.Core.Calibration.DispenseProcedure]) $all), (Obs $labRig $dome)))
+$trains = Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '1 RewardValve-Right'), (Obs ([CoenRigs.Core.Calibration.DispenseProcedure]) $all), (Obs $labRig $dome)))
 Check "the baseline's drip: the largest width on the valve named ($(Train $trains[0]))" ((Train $trains[0]) -eq '1x40@DO2/80')
-Check 'the baseline''s drip on a valve rig.yml does not wire refused' (Refused { Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '1 RewardValve-Centre'), (Obs ([OpenRigs.Core.Calibration.DispenseProcedure]) $all), (Obs $labRig $dome))) })
-Check 'the baseline''s drip on a line, not a valve, refused' (Refused { Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '1 DO2'), (Obs ([OpenRigs.Core.Calibration.DispenseProcedure]) $all), (Obs $labRig $dome))) })
+Check 'the baseline''s drip on a valve rig.yml does not wire refused' (Refused { Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '1 RewardValve-Centre'), (Obs ([CoenRigs.Core.Calibration.DispenseProcedure]) $all), (Obs $labRig $dome))) })
+Check 'the baseline''s drip on a line, not a valve, refused' (Refused { Items $train ((New-Object CoenQcCalibrateValve.DripTrains).Process((Obs ([string]) '1 DO2'), (Obs ([CoenRigs.Core.Calibration.DispenseProcedure]) $all), (Obs $labRig $dome))) })
 
 # A minimum per rig (Pip, 12 Nov 2026): the widths scaled so the smallest is MinPulseWidthMs, pulses as written.
 $ladder = { New-Settings @(@(40, 300), @(20, 600), @(25, 480), @(100, 120), @(30, 400), @(70, 171), @(50, 240)) }
@@ -152,7 +152,7 @@ Check "a test: its width on its valve's line at the procedure's gap ($(Train $tr
 Check 'a test on a valve rig.yml does not wire refused' (Refused { TestOn '25 3 RewardValve-Centre' })
 
 # The weights file's row names its valve and carries the gap its burst was fired at.
-$inner = New-Object 'Tuple[Tuple[double,double],OpenRigs.Core.Calibration.DispenseSample]' ([Tuple]::Create([double]20.5, [double]20.1)), $all.Samples[1]
+$inner = New-Object 'Tuple[Tuple[double,double],CoenRigs.Core.Calibration.DispenseSample]' ([Tuple]::Create([double]20.5, [double]20.1)), $all.Samples[1]
 $weighed = [Tuple]::Create($inner, [int]2)
 $row = (Items ([CoenQcCalibrateValve.ValveWeighing]) ((New-Object CoenQcCalibrateValve.ValveWeighingRow).Process((Obs $weighed.GetType() $weighed))))[0]
 Check 'a weights row: its drips in its pulses, its valve and its gap' (($row.pulses -eq 252) -and ($row.valve -eq 'RewardValve-Right') -and ($row.pulseGapMs -eq 80) -and ($row.beforeG -eq 20.1))
@@ -168,7 +168,7 @@ Check "deliver: its pulses on its valve's line at its gap ($(Train (Deliver 'Rew
 Check 'deliver: no gap given refused' (Refused { Deliver 'RewardValve-Left' 0 })
 
 # The spouts (Pip, 12 Nov 2026): both radial axes in, towards the mouse, for the calibration, the rest kept.
-$in = [OpenRigs.Devices.SpoutPositions]::FromArray([int[]]@(1000, 2000, 2100, 3000, 3100))
+$in = [CoenRigs.Devices.SpoutPositions]::FromArray([int[]]@(1000, 2000, 2100, 3000, 3100))
 Check 'radials in: at 15000, the rest kept' ((@([CoenQcCalibrateValve.RadialIn]::In($in, 15000).ToArray()) -join ',') -eq '1000,15000,15000,3000,3100')
 Check 'radials in 0: the target unchanged' ((@([CoenQcCalibrateValve.RadialIn]::In($in, 0).ToArray()) -join ',') -eq '1000,2000,2100,3000,3100')
 Check 'the move time: 0.5 s plus 280 us a step on the farthest axis' ([CoenQcCalibrateValve.WaitForMove]::MoveTime($in).TotalSeconds -eq (0.5 + 0.00028 * 3100))

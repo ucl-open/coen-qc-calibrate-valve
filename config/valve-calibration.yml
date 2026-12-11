@@ -1,11 +1,11 @@
-# yaml-language-server: $schema=../.venv/Lib/site-packages/open_rigs/schemas/calibration.json#/$defs/DispenseCalibration
-# Settings of the valve calibration (OpenRigs.Core DispenseCalibration's form), read at Start by
+# yaml-language-server: $schema=../.venv/Lib/site-packages/coen_rigs/schemas/calibration.json#/$defs/DispenseCalibration
+# Settings of the valve calibration (CoenRigs.Core DispenseCalibration's form), read at Start by
 # src\main.bonsai for the bursts and by app-rig-control for the fit (densityGPerMl).
 # The fit is app-rig-control's Python (a LinearFit), never Bonsai's. The valves' lines, the board's port
 # and the stage come from the rig's own rig.yml; the run's valves and file name from app-rig-control's
 # launch; never from here.
 #
-# The balance is read by app-rig-control (OpenRigs.Devices ManualBalance): after each burst the run asks for
+# The balance is read by app-rig-control (CoenRigs.Devices ManualBalance): after each burst the run asks for
 # the weight and waits up to weighTimeoutSeconds for app-rig-control to send it, read off the camera or typed,
 # taking that one reading (settleReadings 1).
 # Each sample fires its `pulses` pulses of `pulseWidthMs`, then weighs the gain. Seven widths, closer
@@ -19,7 +19,7 @@
 # off-to-on time between pulses, 80 ms (Pip, 11 Nov 2026: "increase the time between
 # clicks"; the valves over-delivered 12 to 27% against their curves). Every sample takes the same
 # one: the calibration file records it and a rig fires its rewards at it, so the workflow refuses
-# samples at different gaps. Pulses are timed on the behavior board's Harp clock (OpenRigs.Core
+# samples at different gaps. Pulses are timed on the behavior board's Harp clock (CoenRigs.Core
 # FirePulses), and main.bonsai logs each as the board fired it. Before each
 # weighing, app-rig-control fires drips of the same width until the balance moves (a drop can hang on
 # the spout); they are added to that burst's pulses in the weights file (Pip, 8 Nov 2026).

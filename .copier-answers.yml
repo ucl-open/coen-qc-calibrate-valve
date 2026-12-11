@@ -1,6 +1,6 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: f31371662c68606d9f177ce50aed86834d55767f
-_src_path: gh:open-rigs/open-rigs
+_commit: v1.0.0
+_src_path: gh:Coen-Lab/lib-coen-rigs
 author_email: pipcoen@gmail.com
 author_name: Pip Coen
 prefix: ucl-open

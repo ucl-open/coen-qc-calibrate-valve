@@ -1,7 +1,7 @@
 using Bonsai;
-using OpenRigs.Core.Calibration;
-using OpenRigs.Devices;
-using OpenRigs.Devices.Rigs;
+using CoenRigs.Core.Calibration;
+using CoenRigs.Devices;
+using CoenRigs.Rigs;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -14,11 +14,11 @@ using System.Reactive.Linq;
 // individual valve"). One container on one balance under every spout: each burst is weighed by
 // difference before the next valve fires, so each valve's gain is its own.
 //
-// A valve is named by its piece, RewardValve-Left, and found on its board and line by lib-open-rigs'
+// A valve is named by its piece, RewardValve-Left, and found on its board and line by lib-coen-rigs'
 // WiredRewardValve, as LabRig.reward_valves() finds it in Python. The procedure is expanded once, at
-// load, so everything that follows the bursts (OpenRigs.Devices ManualBalance, which counts the pulses
+// load, so everything that follows the bursts (CoenRigs.Devices ManualBalance, which counts the pulses
 // fired; RunCalibration; the weights file) sees one sample per valve per burst, in the order they fire.
-// Every burst is a PulseTrain for OpenRigs.Core FirePulses, which fires it on the Harp clock at the
+// Every burst is a PulseTrain for CoenRigs.Core FirePulses, which fires it on the Harp clock at the
 // procedure's one pulseGapMs, the gap a rig then fires its rewards at. Compiled by Bonsai under C# 5.
 namespace CoenQcCalibrateValve
 {
@@ -32,7 +32,7 @@ namespace CoenQcCalibrateValve
         public string Line { get; set; }
     }
 
-    /// <summary>One train of pulses, mapped onto OpenRigs.Core FirePulses' properties (InputMapping).</summary>
+    /// <summary>One train of pulses, mapped onto CoenRigs.Core FirePulses' properties (InputMapping).</summary>
     public class PulseTrain
     {
         public string Line { get; set; }
@@ -359,7 +359,7 @@ namespace CoenQcCalibrateValve
         }
     }
 
-    /// <summary>One row of the weights file, its columns camelCase with their units (lib-open-rigs specs\logging.md).</summary>
+    /// <summary>One row of the weights file, its columns camelCase with their units (lib-coen-rigs specs\logging.md).</summary>
     public class ValveWeighing
     {
         public double pulseWidthMs { get; set; }

@@ -1,5 +1,5 @@
 """The calibration (src\\main.bonsai) and the delivery (src\\deliver.bonsai) against the lab's rules for a workflow's
-hardware (open_rigs.rigs.workflow_lint): the lab's device pieces, as in a session, never a device opened by hand (Pip,
+hardware (coen_rigs.rigs.workflow_lint): the lab's device pieces, as in a session, never a device opened by hand (Pip,
 16 Nov 2026). One of each for every rig with valves, setting no clock (Pip, 16 Nov 2026): ClockFromBoard with SetClock
 false reads the board's time, which on a dome follows the timestamp generator."""
 
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 import yaml
-from open_rigs.rigs import workflow_lint as lint
-from open_rigs.rigs.lab_rig import LabRig
+from coen_rigs.rigs import workflow_lint as lint
+from coen_rigs.rigs.lab_rig import LabRig
 
 ROOT = Path(__file__).parents[1]
 RIGS = sorted((ROOT / "tests" / "rigs").glob("*.yml"))
@@ -44,7 +44,7 @@ def test_the_board_s_time_is_read_and_never_set(wf):
 
 
 def test_a_stop_ends_headless_bonsai(wf):
-    # A stop held up in a device's teardown would keep headless Bonsai running until the agent's kill: OpenRigs.Control's
+    # A stop held up in a device's teardown would keep headless Bonsai running until the agent's kill: CoenRigs.Control's
     # EndAfterStop ends it 2 s after the stop.
     assert wf.text.count("orcl:EndAfterStop") == 1
 
@@ -116,7 +116,7 @@ def test_every_pulse_is_timed_on_the_rig_s_clock(wf):
                 (clock,) = [nodes[a] for a, b, label in edges if b == i and label == "Source2"]
                 assert (clock.get(XSI), lint._name(clock)) == ("SubscribeSubject", "Timestamp")
     assert firings == {"main.bonsai": 5, "deliver.bonsai": 1}[wf.file]
-    # Timestamp is the clock piece's alone (test_the_board_s_time_is_read_and_never_set): lib-open-rigs tests that
+    # Timestamp is the clock piece's alone (test_the_board_s_time_is_read_and_never_set): lib-coen-rigs tests that
     # ClockFromBoard's is the board's 1 kHz AnalogData time.
     declared = [n for n in wf.root.iter(W + "Expression") if "Subject" in (n.get(XSI) or "") and lint._name(n) == "Timestamp"
                 and n.get(XSI) != "SubscribeSubject"]
@@ -129,7 +129,7 @@ def test_launch_id(wf):
 
 
 def test_no_device_opened_by_hand(wf):
-    # The balance camera, in no rig.yml, opens through lib's piece (OpenRigs.Devices UsbCamera); the delivery opens nothing.
+    # The balance camera, in no rig.yml, opens through lib's piece (CoenRigs.Devices UsbCamera); the delivery opens nothing.
     assert lint.hand_opened_devices(wf) == []
 
 
@@ -154,10 +154,10 @@ def test_read_lab_rig_and_no_experiment_folder_are_top_level(wf):
 
 
 def test_the_balance_camera_is_lib_s_piece():
-    # The piece Camera-Balance (OpenRigs.Devices UsbCamera) declares Camera-Balance.ExposureUs, the name
+    # The piece Camera-Balance (CoenRigs.Devices UsbCamera) declares Camera-Balance.ExposureUs, the name
     # app-rig-control's Calibrations page sets; it starts at 15625 (1/64 s).
     wf = lint.Workflow(ROOT, "main.bonsai")
-    (node,) = [n for n in wf.root.iter(W + "Expression") if n.get("Path") == "OpenRigs.Devices:UsbCamera.bonsai"]
+    (node,) = [n for n in wf.root.iter(W + "Expression") if n.get("Path") == "CoenRigs.Devices:UsbCamera.bonsai"]
     assert node.findtext(W + "ExposureUs") == "15625"
     assert "vid:UsbCamera" not in wf.text and "CameraExposureUs" not in wf.text
     assert "<Name>Camera-Balance.Data</Name>" in wf.text and "Camera-Temporary" not in wf.text
@@ -188,7 +188,7 @@ def test_test_pulses_stop_at_go():
 
 def test_experiment_control_is_written_as_in_every_lab_workflow(wf):
     # SubjectId, SessionId, LaunchId, ControlEndpoint, Parameters and Commands, as the preflight and the projector write it.
-    (node,) = [n for n in wf.root.iter(W + "Expression") if n.get("Path") == "OpenRigs.Control:ExperimentControl.bonsai"]
+    (node,) = [n for n in wf.root.iter(W + "Expression") if n.get("Path") == "CoenRigs.Control:ExperimentControl.bonsai"]
     assert [c.tag.replace(W, "") for c in node] == ["SubjectId", "SessionId", "LaunchId", "ControlEndpoint", "Parameters", "Commands"]
 
 

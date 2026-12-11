@@ -9,8 +9,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 import yaml
-from open_rigs.core.dispense import DispenseCalibration
-from open_rigs.rigs.lab_rig import LabRig
+from coen_rigs.devices.dispense import DispenseCalibration
+from coen_rigs.rigs.lab_rig import LabRig
 
 ROOT = Path(__file__).parents[1]
 RIGS = sorted((ROOT / "tests" / "rigs").glob("*.yml"))
@@ -18,7 +18,7 @@ SETTINGS = ROOT / "config" / "valve-calibration.yml"
 
 
 def closed(node):
-    """The schema with every object that lists its properties closed to others, as lib-open-rigs'
+    """The schema with every object that lists its properties closed to others, as lib-coen-rigs'
     check-config-schemas.py and the generated DeserializeFromYaml are."""
     if isinstance(node, dict):
         node = {key: closed(value) for key, value in node.items()}
@@ -34,7 +34,7 @@ def schema_errors(data):
     named = re.match(r"# yaml-language-server: \$schema=(\S+)#/\$defs/(\w+)\n", SETTINGS.read_text(encoding="utf-8"))
     assert named, "config\\valve-calibration.yml names no schema, so the shared checks skip it"
     path = (SETTINGS.parent / named.group(1)).resolve()
-    assert path == Path(str(files("open_rigs") / "schemas" / "calibration.json")).resolve()
+    assert path == Path(str(files("coen_rigs") / "schemas" / "calibration.json")).resolve()
     schema = closed(json.loads(path.read_text(encoding="utf-8")))
     schema = {"$schema": schema.get("$schema"), "$defs": schema["$defs"], "$ref": f"#/$defs/{named.group(2)}"}
     return [error.message for error in jsonschema.Draft202012Validator(schema).iter_errors(data)]
@@ -97,7 +97,7 @@ def test_every_burst_opens_the_valve_about_as_long(settings):
 
 @pytest.mark.parametrize("path", RIGS, ids=lambda path: path.name)
 def test_a_test_rig_wires_reward_valves_on_pulse_lines(path):
-    # A rig.yml every lab workflow takes (the lab rig model, OpenRigs.Devices ReadLabRig), with what the
+    # A rig.yml every lab workflow takes (the lab rig model, CoenRigs.Rigs ReadLabRig), with what the
     # calibration reads: behaviorBoard main's port and its valves by name on lines it can pulse (WiredRewardValve).
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     rig = LabRig.model_validate(data)
