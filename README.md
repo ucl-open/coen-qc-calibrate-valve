@@ -6,7 +6,7 @@ Calibrates the reward valves on a Coen Lab rig, one valve or all of them in one 
 
 This workflow drives the board and writes each burst's weights, nothing more. The curve, its checks and its backups are written by app-rig-control's Python (`calibrations.py`, `fit_run` and `rebuild`), with tests, once the run has completed. The lab's rule (Pip, 7 Nov 2026) is that fits and derived files are tested Python, never C# in a workflow. The steps (`RunCalibration`, with `PrimeAndWeighBaseline` and `FireAndWeighSample`) are this repository's own.
 
-Run it from app-rig-control's Calibrations page, the only place it is offered: it is not in the Setup page's Workflow list. It is an open-rigs project under `ExperimentControl`, which the page launches, watches and stops.
+Run it from app-rig-control's Calibrations page, the only place it is offered: it is not in the Setup page's Workflow list. It is a lib-coen-rigs project under `ExperimentControl`, which the page launches, watches and stops.
 
 ## What It Takes
 
