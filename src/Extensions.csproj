@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CoenRigs.Core" Version="1.4.0" />
-    <PackageReference Include="CoenRigs.Devices" Version="1.4.0" />
+    <PackageReference Include="CoenRigs.Core" Version="1.5.0" />
+    <PackageReference Include="CoenRigs.Devices" Version="1.5.0" />
   </ItemGroup>
 
 </Project>
