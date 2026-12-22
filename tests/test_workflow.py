@@ -194,3 +194,9 @@ def test_experiment_control_is_written_as_in_every_lab_workflow(wf):
 
 def test_no_debug_dump_in_the_repo():
     assert not (ROOT / "blocks.txt").exists()
+
+
+def test_no_still_is_saved_with_bonsai_vision_s_save_image(wf):
+    # It gives OpenCV its parameters with no closing 0, so a still could be saved at JPEG quality 0, unreadable (BLUE-OPTO-2,
+    # 22 Dec 2026); CoenRigs.Streaming EncodeJpeg closes them.
+    assert not [e for e in wf.root.iter() if str(e.get(XSI)).endswith((":SaveImage", ":EncodeImage"))]

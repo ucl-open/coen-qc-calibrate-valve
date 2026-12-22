@@ -8,7 +8,8 @@
                  xmlns:cal="clr-namespace:CoenRigs.Core.Calibration;assembly=CoenRigs.Core"
                  xmlns:orcl="clr-namespace:CoenRigs.Control;assembly=CoenRigs.Control"
                  xmlns:lv="clr-namespace:CoenRigs.LiveView;assembly=CoenRigs.LiveView"
-                 xmlns:cv="clr-namespace:Bonsai.Vision;assembly=Bonsai.Vision"
+                 xmlns:st="clr-namespace:CoenRigs.Streaming;assembly=CoenRigs.Streaming"
+                 xmlns:dsp="clr-namespace:Bonsai.Dsp;assembly=Bonsai.Dsp"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
                  xmlns:dev="clr-namespace:CoenRigs.Devices;assembly=CoenRigs.Devices"
                  xmlns:vc="clr-namespace:CoenQcCalibrateValve;assembly=Extensions"
@@ -993,38 +994,56 @@
             </Expression>
             <Expression xsi:type="rx:SelectMany">
               <Name>SaveStill</Name>
-              <Description>The frame saved to the path: the path mapped onto SaveImage's FileName before the frame reaches it.</Description>
+              <Description>The frame saved to the path as a JPEG at a set quality: the path mapped onto the writer's Path before the writer starts (off the subject Still: straight off the input it reached the writer one still late). Not Bonsai.Vision's SaveImage: it gives OpenCV its parameters with no closing 0, so now and then a still was saved at JPEG quality 0, too coarse to read the balance on.</Description>
               <Workflow>
                 <Nodes>
                   <Expression xsi:type="WorkflowInput">
                     <Name>Source1</Name>
+                  </Expression>
+                  <Expression xsi:type="rx:AsyncSubject">
+                    <Name>Still</Name>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>Still</Name>
                   </Expression>
                   <Expression xsi:type="MemberSelector">
                     <Selector>Item1</Selector>
                   </Expression>
                   <Expression xsi:type="PropertyMapping">
                     <PropertyMappings>
-                      <Property Name="FileName" />
+                      <Property Name="Path" />
                     </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>Still</Name>
                   </Expression>
                   <Expression xsi:type="MemberSelector">
                     <Selector>Item2</Selector>
                   </Expression>
                   <Expression xsi:type="Combinator">
-                    <Combinator xsi:type="cv:SaveImage">
-                      <cv:FileName>snapshot.jpg</cv:FileName>
-                      <cv:Suffix>None</cv:Suffix>
+                    <Combinator xsi:type="st:EncodeJpeg">
+                      <st:Quality>95</st:Quality>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="dsp:MatrixWriter">
+                      <dsp:Path>snapshot.jpg</dsp:Path>
+                      <dsp:Suffix>None</dsp:Suffix>
+                      <dsp:Overwrite>true</dsp:Overwrite>
+                      <dsp:Layout>RowMajor</dsp:Layout>
                     </Combinator>
                   </Expression>
                   <Expression xsi:type="WorkflowOutput" />
                 </Nodes>
                 <Edges>
                   <Edge From="0" To="1" Label="Source1" />
-                  <Edge From="1" To="2" Label="Source1" />
-                  <Edge From="0" To="3" Label="Source1" />
+                  <Edge From="2" To="3" Label="Source1" />
                   <Edge From="3" To="4" Label="Source1" />
-                  <Edge From="2" To="4" Label="Source2" />
-                  <Edge From="4" To="5" Label="Source1" />
+                  <Edge From="5" To="6" Label="Source1" />
+                  <Edge From="6" To="7" Label="Source1" />
+                  <Edge From="7" To="8" Label="Source1" />
+                  <Edge From="4" To="8" Label="Source2" />
+                  <Edge From="8" To="9" Label="Source1" />
                 </Edges>
               </Workflow>
             </Expression>
